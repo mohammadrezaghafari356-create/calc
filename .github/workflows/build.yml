@@ -8,12 +8,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-      - name: Unzip project
-        run: unzip -q project.zip -d proj
+      - name: Unzip newest project zip
+        run: |
+          Z=$(git log --diff-filter=AM --name-only --format= -- '*.zip' | grep -m1 .)
+          echo "Using $Z"
+          unzip -q "$Z" -d proj
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.7"
